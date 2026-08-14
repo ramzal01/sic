@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Samsung Innovation Campus (SIC) - Logic Assessment</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        samsung: { blue: '#1428a0', light: '#2b41cc', accent: '#00c3ff' }
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #475569; }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col justify-between selection:bg-samsung-blue selection:text-white">
+
+    <!-- HEADER -->
+    <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="bg-samsung-blue text-white p-2 rounded-lg font-bold text-xl tracking-wider shadow-lg shadow-samsung-blue/30">SIC</div>
+                <div>
+                    <h1 class="font-bold text-lg leading-none text-white">GSAT Prep Platform</h1>
+                    <span class="text-xs text-sky-400 font-medium">Instant Feedback Logic Test</span>
+                </div>
+            </div>
+            <div class="text-xs font-medium text-slate-400 bg-slate-800 px-3 py-1.5 rounded-lg border border-slate-700">
+                Mode Belajar Instan
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-grow w-full">
+
+        <!-- 1. DASHBOARD VIEW -->
+        <section id="dashboardView" class="max-w-3xl mx-auto space-y-6">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 sm:p-8 shadow-2xl relative overflow-hidden">
+                <div class="absolute -right-10 -top-10 w-40 h-40 bg-samsung-blue/20 rounded-full blur-3xl pointer-events-none"></div>
+                
+                <h2 class="text-2xl sm:text-3xl font-bold text-white mb-3 mt-4">Latihan Logika (30 Soal)</h2>
+                <p class="text-slate-400 text-sm leading-relaxed mb-6">
+                    Pilih opsi jawaban untuk melihat hasil **Benar/Salah secara langsung**. Buka penjelasan jika butuh bantuan (penalti -2 poin per soal).
+                </p>
+
+                <div class="grid grid-cols-3 gap-4 mb-8">
+                    <div class="bg-slate-800/50 border border-slate-700/50 p-4 rounded-xl text-center">
+                        <i data-lucide="help-circle" class="w-5 h-5 text-sky-400 mx-auto mb-1"></i>
+                        <span class="block text-xl font-bold text-white">30</span>
+                        <span class="text-xs text-slate-400">Total Soal</span>
+                    </div>
+                    <div class="bg-slate-800/50 border border-slate-700/50 p-4 rounded-xl text-center">
+                        <i data-lucide="zap" class="w-5 h-5 text-emerald-400 mx-auto mb-1"></i>
+                        <span class="block text-xl font-bold text-white">Instan</span>
+                        <span class="text-xs text-slate-400">Cek Jawaban</span>
+                    </div>
+                    <div class="bg-slate-800/50 border border-slate-700/50 p-4 rounded-xl text-center">
+                        <i data-lucide="alert-triangle" class="w-5 h-5 text-rose-400 mx-auto mb-1"></i>
+                        <span class="block text-xl font-bold text-white">-2</span>
+                        <span class="text-xs text-slate-400">Poin Buka Hint</span>
+                    </div>
+                </div>
+
+                <button onclick="startQuiz()" class="w-full bg-gradient-to-r from-samsung-blue to-sky-600 hover:from-samsung-light hover:to-sky-500 text-white font-semibold py-4 rounded-xl shadow-lg shadow-samsung-blue/25 transition-all flex items-center justify-center gap-2 group text-base">
+                    <span>Mulai Pengerjaan</span>
+                    <i data-lucide="arrow-right" class="w-5 h-5 group-hover:translate-x-1 transition-transform"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- 2. QUIZ INTERACTION VIEW -->
+        <section id="quizView" class="hidden space-y-6">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-md">
+                <div class="flex items-center gap-3">
+                    <span class="px-3 py-1 bg-samsung-blue/20 text-sky-400 font-semibold text-xs rounded-lg border border-samsung-blue/30" id="currentCategoryBadge">Kategori</span>
+                    <span class="text-sm font-medium text-slate-300" id="questionTracker">Soal 1 / 30</span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+                <!-- QUESTION AREA -->
+                <div class="lg:col-span-3 bg-slate-900 border border-slate-800 rounded-2xl p-6 sm:p-8 flex flex-col shadow-xl min-h-[420px]">
+                    <div class="flex-grow">
+                        <h3 class="text-lg sm:text-xl font-semibold text-white mb-6 leading-relaxed whitespace-pre-line" id="questionText">Pertanyaan</h3>
+                        
+                        <!-- Options Container -->
+                        <div class="space-y-3" id="optionsContainer"></div>
+
+                        <!-- EXPLANATION / HINT SECTION -->
+                        <div class="mt-8 pt-6 border-t border-slate-800/80">
+                            <button id="hintBtn" onclick="openHint()" class="flex items-center gap-2 px-4 py-2 bg-slate-800 hover:bg-slate-700 text-amber-400 border border-amber-500/30 rounded-lg text-sm font-medium transition-colors">
+                                <i data-lucide="lightbulb" class="w-4 h-4"></i>
+                                Buka Penjelasan (-2 Poin)
+                            </button>
+                            
+                            <div id="hintBox" class="hidden mt-4 p-5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-200/90 text-sm leading-relaxed">
+                                <h4 class="font-bold text-amber-400 mb-2 flex items-center gap-2"><i data-lucide="info" class="w-4 h-4"></i> Penjelasan Soal:</h4>
+                                <span id="hintText" class="whitespace-pre-line"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between mt-8">
+                        <button onclick="navigateQuestion(-1)" id="prevBtn" class="px-5 py-2.5 rounded-xl border border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-300 font-medium text-sm transition-all flex items-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed">
+                            <i data-lucide="chevron-left" class="w-4 h-4"></i> Sebelumnya
+                        </button>
+                        <button onclick="navigateQuestion(1)" id="nextBtn" class="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-medium text-sm transition-all flex items-center gap-2">
+                            Selanjutnya <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- PALETTE AREA -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 flex flex-col shadow-xl h-max sticky top-20">
+                    <h4 class="text-sm font-semibold text-slate-300 mb-4 flex items-center gap-2">
+                        <i data-lucide="grid" class="w-4 h-4 text-sky-400"></i> Navigasi (30 Soal)
+                    </h4>
+                    <div class="grid grid-cols-4 sm:grid-cols-5 lg:grid-cols-4 gap-2 overflow-y-auto max-h-[300px] pr-1" id="numberPalette"></div>
+
+                    <div class="mt-6 pt-6 border-t border-slate-800">
+                        <button onclick="confirmSubmitQuiz()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-3 rounded-xl shadow-lg shadow-emerald-600/20 transition-all flex items-center justify-center gap-2 text-sm">
+                            <i data-lucide="check-circle" class="w-4 h-4"></i> Selesaikan Kuis
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. RESULT VIEW -->
+        <section id="resultView" class="hidden space-y-8 max-w-4xl mx-auto">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 sm:p-8 shadow-2xl relative overflow-hidden">
+                <h2 class="text-3xl sm:text-4xl font-extrabold text-white mb-2 text-center">Hasil Akhir</h2>
+                <p class="text-slate-400 text-sm mb-8 text-center">Ringkasan performa pengerjaan Anda</p>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                    <div class="bg-slate-800/40 border border-slate-700/50 p-5 rounded-xl text-center">
+                        <span class="text-xs text-slate-400 font-medium uppercase tracking-wider block mb-1">Benar</span>
+                        <span class="block text-3xl font-black text-emerald-400" id="resCorrect">0 / 30</span>
+                        <span class="text-xs text-slate-500 mt-2 block">(Nilai Dasar: <span id="resBaseScore">0</span>)</span>
+                    </div>
+                    <div class="bg-slate-800/40 border border-slate-700/50 p-5 rounded-xl text-center relative overflow-hidden">
+                        <span class="text-xs text-slate-400 font-medium uppercase tracking-wider block mb-1">Hint Dibuka</span>
+                        <span class="block text-3xl font-black text-amber-400" id="resHints">0x</span>
+                        <span class="text-xs text-rose-400 font-medium mt-2 block">Penalti: -<span id="resPenalty">0</span> Poin</span>
+                    </div>
+                    <div class="bg-samsung-blue/20 border border-samsung-blue/40 p-5 rounded-xl text-center ring-1 ring-sky-500/50">
+                        <span class="text-xs text-sky-300 font-bold uppercase tracking-wider block mb-1">SKOR AKHIR</span>
+                        <span class="block text-4xl font-black text-white" id="resFinalScore">0</span>
+                        <span class="text-xs text-slate-400 mt-2 block">Maksimal: 300</span>
+                    </div>
+                </div>
+
+                <div class="pt-4 flex justify-center gap-4 border-t border-slate-800/80 mt-6">
+                    <button onclick="restartQuiz()" class="bg-slate-800 hover:bg-slate-700 text-white px-6 py-3 rounded-xl border border-slate-700 font-medium text-sm transition-all flex items-center gap-2">
+                        <i data-lucide="rotate-ccw" class="w-4 h-4"></i> Coba Lagi
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="border-t border-slate-800/80 bg-slate-900/50 py-6 mt-12">
+        <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-500">
+            &copy; 2026 Logic Prep Platform. Standalone Mode.
+        </div>
+    </footer>
+
+    <script>
+        const quizData = [
+            { category: "Deret Angka", question: "2, 4, 8, 16, ...", options: ["24", "32", "48", "64"], correctAnswer: 1, explanation: "Pola perkalian 2. 16 x 2 = 32." },
+            { category: "Deret Angka", question: "3, 6, 11, 18, 27, ...", options: ["36", "38", "40", "42"], correctAnswer: 1, explanation: "Selisih antar angka: +3, +5, +7, +9. Selisih berikutnya +11. 27 + 11 = 38." },
+            { category: "Deret Angka", question: "100, 95, 85, 70, 50, ...", options: ["20", "25", "30", "35"], correctAnswer: 1, explanation: "Selisih: -5, -10, -15, -20. Selanjutnya -25. 50 - 25 = 25." },
+            { category: "Silogisme", question: "Semua kucing mengeong. Beberapa hewan peliharaan adalah kucing.", options: ["Semua hewan peliharaan mengeong", "Beberapa hewan peliharaan mengeong", "Semua yang mengeong adalah hewan peliharaan", "Tidak ada kesimpulan"], correctAnswer: 1, explanation: "Karena beberapa hewan peliharaan adalah kucing, dan kucing pasti mengeong, maka beberapa hewan peliharaan mengeong." },
+            { category: "Silogisme", question: "Jika hujan, jalanan basah. Hari ini jalanan tidak basah.", options: ["Hari ini tidak hujan", "Hari ini hujan", "Jalanan kering karena matahari", "Kemarin hujan"], correctAnswer: 0, explanation: "Modus Tollens: p -> q. ~q, maka ~p. Jalan tidak basah, berarti tidak hujan." },
+            { category: "Logika Analitis", question: "A lebih tinggi dari B. C lebih pendek dari B. Siapa yang paling tinggi?", options: ["A", "B", "C", "Tidak bisa ditentukan"], correctAnswer: 0, explanation: "A > B dan B > C. Urutan dari tinggi ke pendek: A, B, C." },
+            { category: "Matematika", question: "Sebuah baju seharga Rp 100.000 diskon 20%, lalu diskon lagi 10%. Harga akhirnya?", options: ["Rp 70.000", "Rp 72.000", "Rp 80.000", "Rp 90.000"], correctAnswer: 1, explanation: "Diskon pertama 20% -> sisa Rp 80.000. Diskon kedua 10% dari Rp 80.000 = Rp 8.000. Harga akhir = 80.000 - 8.000 = Rp 72.000." },
+            { category: "Matematika", question: "Pekerjaan selesai 15 hari oleh 4 orang. Jika dikerjakan 6 orang, selesai berapa hari?", options: ["8 hari", "9 hari", "10 hari", "12 hari"], correctAnswer: 2, explanation: "Perbandingan berbalik nilai. (15 x 4) / 6 = 60 / 6 = 10 hari." },
+            { category: "Logika Komputasi", question: "A = 5, B = 3. A = A + B. B = A - B. A = A - B. Nilai A dan B sekarang?", options: ["A=5, B=3", "A=8, B=5", "A=3, B=5", "A=0, B=0"], correctAnswer: 2, explanation: "Awal: A=5, B=3. \n1) A = 5+3 = 8.\n2) B = 8-3 = 5. \n3) A = 8-5 = 3. Ini adalah algoritma swap (tukar nilai)." },
+            { category: "Deret Angka", question: "1, 1, 2, 3, 5, 8, ...", options: ["11", "12", "13", "14"], correctAnswer: 2, explanation: "Deret Fibonacci. Angka selanjutnya adalah penjumlahan dua angka sebelumnya (5 + 8 = 13)." },
+            { category: "Deret Huruf", question: "A, C, F, J, ...", options: ["M", "N", "O", "P"], correctAnswer: 2, explanation: "Lompatan huruf: +2(B,C), +3(D,E,F), +4(G,H,I,J). Selanjutnya +5(K,L,M,N,O). Jawabannya O." },
+            { category: "Silogisme", question: "Tidak ada ikan yang bernapas dengan paru-paru. Paus bernapas dengan paru-paru.", options: ["Paus adalah ikan", "Paus bukan ikan", "Sebagian ikan adalah paus", "Semua paus adalah ikan"], correctAnswer: 1, explanation: "Karena paus pakai paru-paru dan ikan tidak, maka paus pasti bukan golongan ikan." },
+            { category: "Matematika", question: "Rata-rata 4 bilangan adalah 20. Jika ditambah bilangan X, rata-ratanya menjadi 22. Nilai X?", options: ["24", "26", "28", "30"], correctAnswer: 3, explanation: "Total awal = 4 * 20 = 80. Total baru = 5 * 22 = 110. X = 110 - 80 = 30." },
+            { category: "Spasial", question: "Kubus memiliki berapa titik sudut?", options: ["6", "8", "10", "12"], correctAnswer: 1, explanation: "Kubus memiliki 6 sisi, 12 rusuk, dan 8 titik sudut." },
+            { category: "Deret Angka", question: "50, 48, 45, 41, ...", options: ["35", "36", "37", "38"], correctAnswer: 1, explanation: "Polanya dikurangi bilangan urut: -2, -3, -4. Selanjutnya -5. 41 - 5 = 36." },
+            { category: "Logika Analitis", question: "Duduk melingkar: P di kanan Q, R berhadapan dengan Q, S di antara R dan P. Siapa di kiri Q?", options: ["P", "R", "S", "Tidak ada/Kosong"], correctAnswer: 1, explanation: "Kalau digambar melingkar, sisa tempat di kiri Q adalah R (karena R berhadapan Q dan S di antara R & P)." },
+            { category: "Silogisme", question: "Bila mahasiswa lulus ujian, mereka senang. Andi tidak senang.", options: ["Andi lulus ujian", "Andi tidak lulus ujian", "Ujian sangat sulit", "Tidak bisa disimpulkan"], correctAnswer: 1, explanation: "p -> q, ~q maka ~p. Jika lulus -> senang. Andi ~senang, maka Andi ~lulus." },
+            { category: "Matematika", question: "Jarak kota A ke B 120 km. Kecepatan 60 km/jam. Berangkat 07:00, sampai jam?", options: ["08:30", "09:00", "09:30", "10:00"], correctAnswer: 1, explanation: "Waktu = Jarak / Kecepatan = 120 / 60 = 2 jam. 07:00 + 2 jam = 09:00." },
+            { category: "Logika Komputasi", question: "Berapa hasil dari 5 + 3 * 2?", options: ["16", "11", "10", "15"], correctAnswer: 1, explanation: "Aturan operasi matematika: perkalian dikerjakan lebih dulu. 3*2 = 6. Lalu 5 + 6 = 11." },
+            { category: "Deret Angka", question: "1, 8, 27, 64, ...", options: ["100", "121", "125", "144"], correctAnswer: 2, explanation: "Deret pangkat tiga (kubik). 1^3, 2^3, 3^3, 4^3. Selanjutnya 5^3 = 125." },
+            { category: "Silogisme", question: "Semua dokter berbaju putih. Budi memakai baju putih.", options: ["Budi adalah dokter", "Budi bukan dokter", "Budi mungkin dokter", "Semua yang berbaju putih adalah dokter"], correctAnswer: 2, explanation: "Logika tidak bisa dibalik. Hanya karena berbaju putih tidak otomatis dokter, jadi 'mungkin'." },
+            { category: "Deret Angka", question: "12, 15, 21, 30, ...", options: ["40", "42", "45", "48"], correctAnswer: 1, explanation: "Selisih: +3, +6, +9. Selanjutnya +12. 30 + 12 = 42." },
+            { category: "Matematika", question: "Umur ayah 3 kali umur anak. Selisih umur mereka 30 tahun. Umur ayah?", options: ["30", "35", "45", "60"], correctAnswer: 2, explanation: "A = 3B. A - B = 30. Substitusi: 3B - B = 30 -> 2B = 30 -> B = 15. A = 3(15) = 45." },
+            { category: "Spasial", question: "Jika jarum jam menunjuk pukul 03.15, sudut terkecil yang dibentuk jarum jam dan menit adalah?", options: ["0 derajat", "7.5 derajat", "15 derajat", "30 derajat"], correctAnswer: 1, explanation: "Jarum menit di angka 3 (15 menit). Jarum jam bergeser 15/60 * 30 derajat = 7.5 derajat dari angka 3." },
+            { category: "Logika Analitis", question: "5 orang antre. X di depan Y, Z di belakang W. V tepat di belakang X dan di depan Z. Jika Y paling belakang, urutannya?", options: ["W, X, V, Z, Y", "X, V, W, Z, Y", "W, Z, X, V, Y", "X, W, V, Z, Y"], correctAnswer: 0, explanation: "Diketahui: X>Y, W>Z, X>V>Z, Y terakhir. Susunan logis: W, X, V, Z, Y." },
+            { category: "Deret Angka", question: "2, 5, 10, 17, 26, ...", options: ["35", "37", "39", "41"], correctAnswer: 1, explanation: "Selisih bertambah ganjil: +3, +5, +7, +9. Selanjutnya +11. 26 + 11 = 37." },
+            { category: "Silogisme", question: "Semua mawar berduri. Beberapa bunga di taman adalah mawar.", options: ["Semua bunga di taman berduri", "Beberapa bunga di taman berduri", "Bunga yang berduri hanya mawar", "Tidak bisa disimpulkan"], correctAnswer: 1, explanation: "Karena beberapa bunga adalah mawar, dan mawar berduri, maka beberapa bunga di taman berduri." },
+            { category: "Matematika", question: "x - 4 = 12. Berapa nilai 2x?", options: ["16", "24", "32", "40"], correctAnswer: 2, explanation: "x = 12 + 4 = 16. Maka 2x = 2 * 16 = 32." },
+            { category: "Logika Komputasi", question: "Array A = [1, 3, 5, 7]. A[2] = ?", options: ["1", "3", "5", "7"], correctAnswer: 2, explanation: "Indeks array dimulai dari 0. A[0]=1, A[1]=3, A[2]=5." },
+            { category: "Deret Angka", question: "8, 4, 12, 6, 18, 9, ...", options: ["18", "27", "12", "36"], correctAnswer: 1, explanation: "Polanya selang-seling: Bagi 2, Kali 3. (8/2=4, 4*3=12, 12/2=6, 6*3=18, 18/2=9). 9 * 3 = 27." }
+        ];
+
+        let currentQuestionIndex = 0;
+        let userAnswers = new Array(quizData.length).fill(null);
+        let hintsOpened = new Set();
+
+        window.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+        });
+
+        window.startQuiz = function() {
+            document.getElementById('dashboardView').classList.add('hidden');
+            document.getElementById('resultView').classList.add('hidden');
+            document.getElementById('quizView').classList.remove('hidden');
+
+            currentQuestionIndex = 0;
+            userAnswers = new Array(quizData.length).fill(null);
+            hintsOpened.clear();
+
+            renderQuestion();
+            renderPalette();
+        };
+
+        function renderQuestion() {
+            const data = quizData[currentQuestionIndex];
+            const answered = userAnswers[currentQuestionIndex] !== null;
+            const userChoice = userAnswers[currentQuestionIndex];
+            
+            document.getElementById('currentCategoryBadge').textContent = data.category;
+            document.getElementById('questionTracker').textContent = `Soal ${currentQuestionIndex + 1} dari ${quizData.length}`;
+            document.getElementById('questionText').textContent = data.question;
+
+            // Render Opsi Jawaban dengan Instant Feedback
+            const optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.innerHTML = '';
+
+            data.options.forEach((opt, idx) => {
+                const isCorrect = idx === data.correctAnswer;
+                const isSelected = userChoice === idx;
+
+                const optBtn = document.createElement('button');
+                
+                let styleClasses = "w-full text-left p-4 rounded-xl border transition-all flex items-center justify-between ";
+                let indicatorHtml = "";
+
+                if (answered) {
+                    optBtn.disabled = true; // Kunci pilihan setelah diklik
+                    if (isCorrect) {
+                        // Jawaban Benar (Hijau)
+                        styleClasses += "bg-emerald-950/60 border-emerald-500 text-emerald-200 font-medium shadow-lg shadow-emerald-500/10";
+                        indicatorHtml = `<div class="w-6 h-6 rounded-full bg-emerald-500/20 border border-emerald-500 flex items-center justify-center text-emerald-400"><i data-lucide="check" class="w-4 h-4"></i></div>`;
+                    } else if (isSelected && !isCorrect) {
+                        // Jawaban Salah yang Dipilih (Merah)
+                        styleClasses += "bg-rose-950/60 border-rose-500 text-rose-200 font-medium shadow-lg shadow-rose-500/10";
+                        indicatorHtml = `<div class="w-6 h-6 rounded-full bg-rose-500/20 border border-rose-500 flex items-center justify-center text-rose-400"><i data-lucide="x" class="w-4 h-4"></i></div>`;
+                    } else {
+                        // Opsi Lain yang Tidak Dipilih
+                        styleClasses += "bg-slate-900/40 border-slate-800 text-slate-500 opacity-50";
+                        indicatorHtml = `<div class="w-5 h-5 rounded-full border border-slate-700"></div>`;
+                    }
+                } else {
+                    // Belum dijawab
+                    styleClasses += "bg-slate-800/60 border-slate-700 text-slate-300 hover:bg-slate-800 hover:border-slate-600 cursor-pointer";
+                    indicatorHtml = `<div class="w-5 h-5 rounded-full border border-slate-600"></div>`;
+                }
+
+                optBtn.className = styleClasses;
+                optBtn.onclick = () => selectOption(idx);
+                optBtn.innerHTML = `
+                    <span class="text-sm sm:text-base font-medium">${opt}</span>
+                    ${indicatorHtml}
+                `;
+                optionsContainer.appendChild(optBtn);
+            });
+
+            // Handle Hint System
+            const hintBtn = document.getElementById('hintBtn');
+            const hintBox = document.getElementById('hintBox');
+            const hintText = document.getElementById('hintText');
+            
+            if (hintsOpened.has(currentQuestionIndex)) {
+                hintBtn.classList.add('hidden');
+                hintBox.classList.remove('hidden');
+                hintText.textContent = data.explanation;
+            } else {
+                hintBtn.classList.remove('hidden');
+                hintBox.classList.add('hidden');
+            }
+
+            // Navigasi
+            document.getElementById('prevBtn').disabled = currentQuestionIndex === 0;
+            const nextBtn = document.getElementById('nextBtn');
+            if (currentQuestionIndex === quizData.length - 1) {
+                nextBtn.innerHTML = `Selesai <i data-lucide="check" class="w-4 h-4"></i>`;
+                nextBtn.onclick = confirmSubmitQuiz;
+                nextBtn.classList.replace('bg-sky-600', 'bg-emerald-600');
+                nextBtn.classList.replace('hover:bg-sky-500', 'hover:bg-emerald-500');
+            } else {
+                nextBtn.innerHTML = `Selanjutnya <i data-lucide="chevron-right" class="w-4 h-4"></i>`;
+                nextBtn.onclick = () => navigateQuestion(1);
+                nextBtn.classList.replace('bg-emerald-600', 'bg-sky-600');
+                nextBtn.classList.replace('hover:bg-emerald-500', 'hover:bg-sky-500');
+            }
+
+            lucide.createIcons();
+        }
+
+        function selectOption(index) {
+            if (userAnswers[currentQuestionIndex] !== null) return; // Mencegah ubah jawaban
+            userAnswers[currentQuestionIndex] = index;
+            renderQuestion();
+            renderPalette();
+        }
+
+        window.openHint = function() {
+            if(confirm("Membuka penjelasan akan mengurangi 2 poin dari nilai akhir. Yakin?")) {
+                hintsOpened.add(currentQuestionIndex);
+                renderQuestion();
+            }
+        }
+
+        window.navigateQuestion = function(direction) {
+            const targetIndex = currentQuestionIndex + direction;
+            if (targetIndex >= 0 && targetIndex < quizData.length) {
+                currentQuestionIndex = targetIndex;
+                renderQuestion();
+                renderPalette();
+            }
+        };
+
+        function renderPalette() {
+            const paletteEl = document.getElementById('numberPalette');
+            paletteEl.innerHTML = '';
+
+            quizData.forEach((q, idx) => {
+                const isAnswered = userAnswers[idx] !== null;
+                const isCurrent = currentQuestionIndex === idx;
+                const isCorrect = isAnswered && userAnswers[idx] === q.correctAnswer;
+
+                let bgClass = 'bg-slate-800 text-slate-400 border-slate-700 hover:bg-slate-700';
+                if (isAnswered) {
+                    bgClass = isCorrect 
+                        ? 'bg-emerald-600/30 text-emerald-300 border-emerald-500/50' 
+                        : 'bg-rose-600/30 text-rose-300 border-rose-500/50';
+                }
+
+                const btn = document.createElement('button');
+                btn.className = `h-10 rounded-lg text-xs font-bold transition-all border ${
+                    isCurrent ? 'ring-2 ring-sky-400 border-sky-400 text-white' : ''
+                } ${bgClass}`;
+                btn.textContent = idx + 1;
+                btn.onclick = () => {
+                    currentQuestionIndex = idx;
+                    renderQuestion();
+                    renderPalette();
+                };
+                paletteEl.appendChild(btn);
+            });
+        }
+
+        window.confirmSubmitQuiz = function() {
+            const unanswered = userAnswers.filter(a => a === null).length;
+            if (unanswered > 0) {
+                if (!confirm(`Masih ada ${unanswered} soal yang belum dijawab. Yakin ingin mengumpulkan?`)) {
+                    return;
+                }
+            }
+            submitQuiz();
+        };
+
+        function submitQuiz() {
+            let correctCount = 0;
+            quizData.forEach((q, idx) => {
+                if (userAnswers[idx] === q.correctAnswer) {
+                    correctCount++;
+                }
+            });
+
+            const BASE_SCORE_PER_QUESTION = 10;
+            const PENALTY_PER_HINT = 2;
+
+            const totalBaseScore = correctCount * BASE_SCORE_PER_QUESTION;
+            const totalHintsOpened = hintsOpened.size;
+            const totalPenalty = totalHintsOpened * PENALTY_PER_HINT;
+            
+            let finalScore = totalBaseScore - totalPenalty;
+            if(finalScore < 0) finalScore = 0;
+
+            document.getElementById('resCorrect').textContent = `${correctCount} / ${quizData.length}`;
+            document.getElementById('resBaseScore').textContent = totalBaseScore;
+            document.getElementById('resHints').textContent = `${totalHintsOpened}x`;
+            document.getElementById('resPenalty').textContent = totalPenalty;
+            document.getElementById('resFinalScore').textContent = finalScore;
+
+            document.getElementById('quizView').classList.add('hidden');
+            document.getElementById('resultView').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        window.restartQuiz = function() {
+            document.getElementById('resultView').classList.add('hidden');
+            document.getElementById('dashboardView').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+    </script>
+</body>
+</html>
